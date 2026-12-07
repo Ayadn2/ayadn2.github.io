@@ -1,91 +1,112 @@
 /**
  * Portfolio – projects.js
- * Etappe 2: Projekte live über die GitHub-API laden und als Karten anzeigen.
+ * Projekte live über die GitHub-API laden, im Browser zwischenspeichern
+ * (Caching) und als Karten anzeigen.
  *
  * Ablauf:
- *   1. Ladezustand anzeigen
- *   2. Eigene Repos UND ausgewählte Repos, an denen ich mitarbeite,
- *      parallel von der GitHub-REST-API holen (Promise.all)
- *   3. Beide Quellen kombinieren und aufbereiten
- *   4. Für jedes Repo eine Karte ins DOM einfügen
- *   5. Bei Fehlern eine Meldung mit "Erneut versuchen" anzeigen
+ *   1. Im Cache (localStorage) nachsehen
+ *      - Daten jünger als 1 Stunde: direkt anzeigen, keine Anfrage an GitHub
+ *   2. Sonst Repositories per fetch() von der GitHub-REST-API holen
+ *      und im Cache speichern
+ *   3. Daten aufbereiten und für jedes Repo eine Karte ins DOM einfügen
+ *   4. Fehler: veraltete Cache-Daten anzeigen, falls vorhanden,
+ *      sonst Meldung mit "Erneut versuchen"
  */
 
 const GITHUB_USER = 'Ayadn2';
-const API_BASE = 'https://api.github.com';
+const API_URL = `https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=100`;
 
-// Repos anderer Organisationen, an denen ich mitarbeite (Format: "owner/name")
-const CONTRIBUTIONS = ['digital-sustainability/module-eoss-hs26-sandbox'];
+const CACHE_KEY = 'portfolio:github-repos';
+const CACHE_TTL = 60 * 60 * 1000; // 1 Stunde in Millisekunden
 
 document.addEventListener('DOMContentLoaded', () => {
   const list = document.getElementById('project-list');
-  if (list) loadProjects(list);
+  const status = document.getElementById('project-status');
+  if (list) loadProjects(list, status);
 });
 
-/* ---------- Daten laden ---------- */
-async function loadProjects(list) {
+/* ---------- Daten laden (mit Cache) ---------- */
+async function loadProjects(list, status) {
+  const cached = readCache();
+
+  // 1. Frische Daten im Cache: sofort anzeigen, GitHub wird nicht gefragt
+  if (cached && Date.now() - cached.savedAt < CACHE_TTL) {
+    renderProjects(list, cached.projects);
+    showStatus(status, cached.savedAt, 'zwischengespeichert');
+    return;
+  }
+
+  // 2. Kein oder veralteter Cache: neu von GitHub laden
   showLoading(list);
 
   try {
-    // Beide Abfragen laufen gleichzeitig, nicht nacheinander
-    const [ownRepos, contributions] = await Promise.all([
-      fetchJson(`${API_BASE}/users/${GITHUB_USER}/repos?sort=updated&per_page=100`),
-      fetchContributions(),
-    ]);
+    const response = await fetch(API_URL, {
+      headers: { Accept: 'application/vnd.github+json' },
+    });
 
-    renderProjects(list, prepareRepos(ownRepos, contributions));
+    // fetch() wirft bei 404/403 keinen Fehler – darum selbst prüfen
+    if (!response.ok) {
+      throw new Error(`GitHub-API antwortet mit Status ${response.status}`);
+    }
+
+    const projects = prepareRepos(await response.json());
+    const savedAt = writeCache(projects);
+
+    renderProjects(list, projects);
+    showStatus(status, savedAt, 'live von GitHub');
   } catch (error) {
     console.error('Projekte konnten nicht geladen werden:', error);
-    showError(list);
+
+    // 3. Fallback: lieber alte Daten zeigen als gar nichts
+    if (cached) {
+      renderProjects(list, cached.projects);
+      showStatus(status, cached.savedAt, 'GitHub nicht erreichbar, gespeicherter Stand');
+    } else {
+      showError(list, status);
+    }
   }
 }
 
-async function fetchJson(url) {
-  const response = await fetch(url, {
-    headers: { Accept: 'application/vnd.github+json' },
-  });
+/* ---------- Cache (localStorage) ---------- */
+function readCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
 
-  // fetch() wirft bei 404/403 keinen Fehler – darum selbst prüfen
-  if (!response.ok) {
-    throw new Error(`GitHub-API antwortet mit Status ${response.status} (${url})`);
+    const cached = JSON.parse(raw);
+    if (!Array.isArray(cached.projects) || typeof cached.savedAt !== 'number') return null;
+    return cached;
+  } catch (error) {
+    // localStorage gesperrt (z. B. privater Modus) oder Daten beschädigt
+    return null;
   }
-  return response.json();
 }
 
-// Fehlt ein Fremd-Repo (z. B. privat geworden), wird nur dieses übersprungen
-async function fetchContributions() {
-  const results = await Promise.allSettled(
-    CONTRIBUTIONS.map((fullName) => fetchJson(`${API_BASE}/repos/${fullName}`))
-  );
-  return results
-    .filter((result) => result.status === 'fulfilled')
-    .map((result) => result.value);
+function writeCache(projects) {
+  const savedAt = Date.now();
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt, projects }));
+  } catch (error) {
+    // Speichern nicht möglich: Seite funktioniert trotzdem, nur ohne Cache
+  }
+  return savedAt;
 }
 
-/* ---------- Daten kombinieren und aufbereiten ---------- */
-function prepareRepos(ownRepos, contributions) {
-  const own = ownRepos
+/* ---------- Daten aufbereiten ---------- */
+// Nur die Felder behalten, die wirklich angezeigt werden (kleiner Cache)
+function prepareRepos(repos) {
+  return repos
     .filter((repo) => !repo.fork && !repo.archived)
-    .map((repo) => toProject(repo, false));
-
-  const contributed = contributions.map((repo) => toProject(repo, true));
-
-  // Zusammenführen und nach letzter Aktivität sortieren (neueste zuerst)
-  return [...own, ...contributed].sort((a, b) => b.updated - a.updated);
-}
-
-function toProject(repo, isContribution) {
-  return {
-    name: repo.name,
-    description: repo.description || 'Keine Beschreibung vorhanden.',
-    language: repo.language,
-    stars: repo.stargazers_count,
-    updated: new Date(repo.pushed_at),
-    url: repo.html_url,
-    homepage: repo.homepage,
-    owner: repo.owner.login,
-    isContribution,
-  };
+    .map((repo) => ({
+      name: repo.name,
+      description: repo.description || 'Keine Beschreibung vorhanden.',
+      language: repo.language,
+      stars: repo.stargazers_count,
+      updated: repo.pushed_at, // ISO-Text, lässt sich als JSON speichern
+      url: repo.html_url,
+      homepage: repo.homepage,
+    }))
+    .sort((a, b) => new Date(b.updated) - new Date(a.updated));
 }
 
 /* ---------- Darstellung ---------- */
@@ -108,9 +129,6 @@ function createProjectCard(project) {
   const description = createElement('p', '', project.description);
 
   const meta = createElement('ul', 'tags');
-  if (project.isContribution) {
-    meta.append(createElement('li', 'tag tag--accent', `Mitarbeit · ${project.owner}`));
-  }
   if (project.language) meta.append(createElement('li', 'tag', project.language));
   meta.append(createElement('li', 'tag tag--muted', `Aktualisiert ${formatDate(project.updated)}`));
   if (project.stars > 0) meta.append(createElement('li', 'tag tag--muted', `★ ${project.stars}`));
@@ -123,6 +141,12 @@ function createProjectCard(project) {
   return card;
 }
 
+// Kleine Info unter den Karten, woher die Daten stammen
+function showStatus(status, savedAt, source) {
+  if (!status) return;
+  status.textContent = `Stand: ${formatRelative(savedAt)} · ${source}`;
+}
+
 function showLoading(list) {
   list.setAttribute('aria-busy', 'true');
   list.replaceChildren();
@@ -132,14 +156,15 @@ function showLoading(list) {
   }
 }
 
-function showError(list) {
+function showError(list, status) {
   list.setAttribute('aria-busy', 'false');
   list.replaceChildren();
+  if (status) status.textContent = '';
 
   const message = createMessage('Die Projekte konnten gerade nicht von GitHub geladen werden.');
   const retry = createElement('button', 'btn btn--ghost', 'Erneut versuchen');
   retry.type = 'button';
-  retry.addEventListener('click', () => loadProjects(list));
+  retry.addEventListener('click', () => loadProjects(list, status));
   message.append(retry);
 
   list.append(message);
@@ -177,7 +202,15 @@ function formatName(name) {
 }
 
 const dateFormatter = new Intl.DateTimeFormat('de-CH', { month: 'short', year: 'numeric' });
+const relativeFormatter = new Intl.RelativeTimeFormat('de', { numeric: 'auto' });
 
-function formatDate(date) {
-  return dateFormatter.format(date);
+function formatDate(isoText) {
+  return dateFormatter.format(new Date(isoText));
+}
+
+// z. B. "vor 5 Minuten", "jetzt"
+function formatRelative(timestamp) {
+  const minutes = Math.round((timestamp - Date.now()) / 60000);
+  if (Math.abs(minutes) < 60) return relativeFormatter.format(minutes, 'minute');
+  return relativeFormatter.format(Math.round(minutes / 60), 'hour');
 }
