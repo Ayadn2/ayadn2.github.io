@@ -508,6 +508,13 @@ ul {
   color: var(--color-accent-contrast);
 }
 
+.projects__status {
+  margin: 1.25rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
 .section__intro {
   color: var(--color-muted);
   margin: -0.5rem 0 1.5rem;
