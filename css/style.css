@@ -15,6 +15,14 @@
   --color-accent-contrast: #ffffff;
   --color-accent-soft: rgba(11, 122, 92, 0.1);
 
+  /* Diagrammfarben (Grün-Abstufungen + Akzente) */
+  --chart-1: #0b7a5c;
+  --chart-2: #34b27f;
+  --chart-3: #8fd9b6;
+  --chart-4: #2f6f8f;
+  --chart-5: #c2a44b;
+  --chart-6: #9aa5a0;
+
   --font-base: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
@@ -35,6 +43,13 @@
   --color-accent: #34d399;          /* Smaragdgrün, leuchtend auf Dunkel */
   --color-accent-contrast: #0b0f0d;
   --color-accent-soft: rgba(52, 211, 153, 0.14);
+
+  --chart-1: #34d399;
+  --chart-2: #1f9d72;
+  --chart-3: #a7f3d0;
+  --chart-4: #5fa8d3;
+  --chart-5: #e2c46b;
+  --chart-6: #6b7671;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
 }
 
@@ -594,6 +609,84 @@ ul {
   font-size: 0.95rem;
 }
 
+/* Sprachdiagramm (D3.js) */
+.lang-chart {
+  margin-top: 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2rem;
+}
+
+.lang-chart__intro {
+  color: var(--color-muted);
+  max-width: 34rem;
+}
+
+.lang-chart__svg {
+  width: 220px;
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+}
+
+.lang-chart__svg svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.lang-chart__slice {
+  cursor: pointer;
+  stroke: var(--color-surface);
+  stroke-width: 2px;
+}
+
+.lang-chart__center-value {
+  font-size: 1.9rem;
+  font-weight: 700;
+  fill: var(--color-text);
+}
+
+.lang-chart__center-label {
+  font-size: 0.8rem;
+  fill: var(--color-muted);
+}
+
+.lang-chart__legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.6rem 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.lang-chart__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.lang-chart__swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.lang-chart__percent {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.lang-chart__message {
+  color: var(--color-muted);
+  text-align: center;
+  margin: 0;
+}
+
 .contact__intro {
   color: var(--color-muted);
   margin-bottom: 1.5rem;
@@ -672,6 +765,18 @@ ul {
 
   .facts {
     grid-template-columns: 1fr;
+  }
+
+  /* Diagramm auf dem Handy: Ring über der Legende, zentriert */
+  .lang-chart {
+    grid-template-columns: 1fr;
+  }
+
+  .lang-chart__svg {
+    order: -1;
+    justify-self: center;
+    width: 190px;
+    min-height: 190px;
   }
 
   .hero {
