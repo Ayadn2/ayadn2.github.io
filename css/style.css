@@ -14,6 +14,8 @@
   --color-accent: #0b7a5c;          /* Smaragdgrün, kontrastreich auf Hell */
   --color-accent-contrast: #ffffff;
   --color-accent-soft: rgba(11, 122, 92, 0.1);
+  --color-error: #c0392b;
+  --color-error-soft: rgba(192, 57, 43, 0.15);
 
   /* Diagrammfarben (Grün-Abstufungen + Akzente) */
   --chart-1: #0b7a5c;
@@ -43,6 +45,8 @@
   --color-accent: #34d399;          /* Smaragdgrün, leuchtend auf Dunkel */
   --color-accent-contrast: #0b0f0d;
   --color-accent-soft: rgba(52, 211, 153, 0.14);
+  --color-error: #ff7b72;
+  --color-error-soft: rgba(255, 123, 114, 0.18);
 
   --chart-1: #34d399;
   --chart-2: #1f9d72;
@@ -687,9 +691,122 @@ ul {
   margin: 0;
 }
 
+/* Kontakt: Infos links, Formular rechts */
+.contact {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 3rem;
+  align-items: start;
+}
+
 .contact__intro {
   color: var(--color-muted);
   margin-bottom: 1.5rem;
+}
+
+.contact-form {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.form-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.form-field label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-field textarea {
+  resize: vertical;
+  min-height: 130px;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.form-field .is-invalid {
+  border-color: var(--color-error);
+}
+
+.form-field .is-invalid:focus {
+  box-shadow: 0 0 0 3px var(--color-error-soft);
+}
+
+.form-field .is-valid {
+  border-color: var(--color-accent);
+}
+
+.form-field__error {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: 0.85rem;
+  color: var(--color-error);
+}
+
+.form-field__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.form-field__count {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+/* Spam-Falle: für Menschen unsichtbar */
+.form-honeypot {
+  position: absolute;
+  left: -9999px;
+}
+
+.contact-form__submit {
+  justify-self: start;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.contact-form__submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
+}
+
+.contact-form__status {
+  margin: 0;
+  font-weight: 600;
+}
+
+.contact-form__status--success {
+  color: var(--color-accent);
+}
+
+.contact-form__status--error {
+  color: var(--color-error);
 }
 
 /* Footer */
@@ -710,8 +827,13 @@ ul {
 /* Tablet */
 @media (max-width: 900px) {
   .about,
-  .career {
+  .career,
+  .contact {
     grid-template-columns: 1fr;
+  }
+
+  .contact {
+    gap: 1.5rem;
   }
 
   .career {
