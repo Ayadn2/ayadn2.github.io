@@ -145,21 +145,18 @@ function drawDonut({ count, slices: data }) {
   const arc = d3.arc().innerRadius(radius * 0.62).outerRadius(radius - 4).cornerRadius(4);
   const arcHover = d3.arc().innerRadius(radius * 0.62).outerRadius(radius).cornerRadius(4);
 
-  group
+  const slices = group
     .selectAll('path')
     .data(pie(data))
     .join('path')
     .attr('class', 'lang-chart__slice')
-    .style('fill', (d, i) => color(i))
-    .on('mouseenter', function (event, d) {
-      d3.select(this).transition().duration(150).attr('d', arcHover);
-      setCenter(formatPercent(d.data.percent), d.data.name);
-    })
-    .on('mouseleave', function () {
-      d3.select(this).transition().duration(150).attr('d', arc);
-      setCenter(`${count}`, countLabel);
-    })
-    // Animation beim Erscheinen: Bogen wächst von 0 auf seine Grösse
+    .attr('tabindex', 0)
+    .attr('role', 'button')
+    .attr('aria-label', (d) => `${d.data.name}: ${formatPercent(d.data.percent)}`)
+    .style('fill', (d, i) => color(i));
+
+  // Animation beim Erscheinen: Bogen wächst von 0 auf seine Grösse
+  slices
     .transition()
     .duration(800)
     .attrTween('d', (d) => {
@@ -172,14 +169,9 @@ function drawDonut({ count, slices: data }) {
   const centerValue = center.append('tspan').attr('class', 'lang-chart__center-value').attr('x', 0).attr('dy', '0');
   const centerLabel = center.append('tspan').attr('class', 'lang-chart__center-label').attr('x', 0).attr('dy', '1.6em');
 
-  function setCenter(value, label) {
-    centerValue.text(value);
-    centerLabel.text(label);
-  }
-  setCenter(`${count}`, countLabel);
-
   // Legende als HTML-Liste (gut lesbar, auch für Screenreader)
-  d3.select(legend)
+  const legendItems = d3
+    .select(legend)
     .selectAll('li')
     .data(data)
     .join('li')
@@ -189,6 +181,61 @@ function drawDonut({ count, slices: data }) {
       li.append('span').attr('class', 'lang-chart__name').text((d) => d.name);
       li.append('span').attr('class', 'lang-chart__percent').text((d) => formatPercent(d.percent));
     });
+
+  /* ---------- Interaktion: Maus, Touch und Tastatur ---------- */
+  let pinned = null; // per Tippen/Klick/Enter ausgewählte Sprache (Index) oder null
+
+  // Hebt eine Sprache hervor (Index) oder setzt zurück (null)
+  function highlight(index) {
+    slices
+      .classed('is-active', (d, i) => i === index)
+      .transition()
+      .duration(150)
+      .attr('d', (d, i) => (i === index ? arcHover(d) : arc(d)));
+    legendItems.classed('is-active', (d, i) => i === index);
+
+    if (index === null) {
+      centerValue.text(`${count}`);
+      centerLabel.text(countLabel);
+    } else {
+      centerValue.text(formatPercent(data[index].percent));
+      centerLabel.text(data[index].name);
+    }
+  }
+
+  // Antippen/Klicken: auswählen, nochmals tippen hebt die Auswahl auf
+  function toggle(index) {
+    pinned = pinned === index ? null : index;
+    highlight(pinned);
+  }
+
+  slices
+    // Hover nur mit echter Maus, damit Touch-Geräte nicht doppelt reagieren
+    .on('pointerenter', (event, d) => {
+      if (event.pointerType === 'mouse') highlight(d.index);
+    })
+    .on('pointerleave', (event) => {
+      if (event.pointerType === 'mouse') highlight(pinned);
+    })
+    .on('click', (event, d) => toggle(d.index))
+    .on('keydown', (event, d) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        toggle(d.index);
+      }
+    });
+
+  legendItems.on('click', (event, d) => toggle(data.indexOf(d)));
+
+  // Tippen ausserhalb des Diagramms setzt die Auswahl zurück
+  document.addEventListener('click', (event) => {
+    if (pinned !== null && !event.target.closest('.lang-chart')) {
+      pinned = null;
+      highlight(null);
+    }
+  });
+
+  highlight(null);
 }
 
 function showMessage(text) {
