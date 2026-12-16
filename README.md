@@ -18,7 +18,7 @@ js/main.js       Navigation, Theme, aktiver Menüpunkt
 js/projects.js   Projekte über die GitHub-API, mit Caching
 js/languages.js  Sprachdiagramm mit D3.js (ES-Modul)
 js/contact.js    Kontaktformular: Validierung und Versand (ES-Modul)
-img/             Profilfoto (WebP + JPG)
+img/             Profilfoto (WebP + JPG) und Favicon
 ```
 
 ## Lokal starten
