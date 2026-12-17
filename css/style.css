@@ -826,6 +826,30 @@ ul {
   color: var(--color-error);
 }
 
+/* Datenschutz */
+.contact-form__privacy {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.privacy__content {
+  max-width: 46rem;
+  color: var(--color-muted);
+}
+
+.privacy__content h3 {
+  margin: 1.75rem 0 0.4rem;
+  font-size: 1.05rem;
+  color: var(--color-text);
+}
+
+.privacy__date {
+  margin-top: 2rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--color-border);
@@ -837,6 +861,14 @@ ul {
 
 .site-footer p {
   margin: 0;
+}
+
+.site-footer a {
+  color: inherit;
+}
+
+.site-footer a:hover {
+  color: var(--color-accent);
 }
 
 /* ---------- 6. Media Queries ---------- */
