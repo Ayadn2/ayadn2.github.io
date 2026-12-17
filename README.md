@@ -35,3 +35,4 @@ npx serve
 - [x] Profilfoto, grünes Farbschema, Logo
 - [x] Sprachdiagramm mit D3.js (Daten aller Repos kombiniert, gecacht)
 - [x] Kontaktformular mit eigener Validierung und Versand über Formspree
+- [x] Datenschutzhinweis (Hosting, externe Dienste, localStorage, Kontaktformular)
