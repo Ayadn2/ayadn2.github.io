@@ -143,7 +143,6 @@ function drawDonut({ count, slices: data }) {
 
   const pie = d3.pie().value((d) => d.bytes).sort(null).padAngle(0.02);
   const arc = d3.arc().innerRadius(radius * 0.62).outerRadius(radius - 4).cornerRadius(4);
-  const arcHover = d3.arc().innerRadius(radius * 0.62).outerRadius(radius).cornerRadius(4);
 
   const slices = group
     .selectAll('path')
@@ -161,7 +160,7 @@ function drawDonut({ count, slices: data }) {
     .duration(800)
     .attrTween('d', (d) => {
       const interpolate = d3.interpolate({ startAngle: d.startAngle, endAngle: d.startAngle }, d);
-      return (t) => arc(interpolate(t));
+      return (t) => arc.outerRadius(radius - 4)(interpolate(t));
     });
 
   // Text in der Mitte des Rings
@@ -191,9 +190,22 @@ function drawDonut({ count, slices: data }) {
       .classed('is-active', (d, i) => i === index)
       .transition()
       .duration(150)
-      .attr('d', (d, i) => (i === index ? arcHover(d) : arc(d)));
+      // Nur den Aussenradius animieren und daraus jeweils einen vollständigen Bogen
+      // berechnen. Ein direktes Überblenden der Pfad-Texte (attr 'd') erzeugt sonst
+      // ungültige Zwischenwerte, besonders wenn es die Start-Animation unterbricht.
+      .attrTween('d', function (d, i) {
+        const from = this.__outer ?? radius - 4;
+        const to = i === index ? radius : radius - 4;
+        this.__outer = to;
+        const outer = d3.interpolate(from, to);
+        return (t) => arc.outerRadius(outer(t))(d);
+      });
     legendItems.classed('is-active', (d, i) => i === index);
+    setCenter(index);
+  }
 
+  // Text in der Mitte: Anzahl Sprachen oder die ausgewählte Sprache
+  function setCenter(index) {
     if (index === null) {
       centerValue.text(`${count}`);
       centerLabel.text(countLabel);
@@ -235,7 +247,8 @@ function drawDonut({ count, slices: data }) {
     }
   });
 
-  highlight(null);
+  // Start: nur den Text setzen, keine Animation (die Wachs-Animation läuft noch)
+  setCenter(null);
 }
 
 function showMessage(text) {
