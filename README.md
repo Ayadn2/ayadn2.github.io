@@ -13,6 +13,7 @@ Persönliche Portfolio-Seite, entstanden als Einzelarbeit im Modul **Web Enginee
 ## Struktur
 ```
 index.html
+datenschutz.html Datenschutzhinweis (eigene Seite)
 css/style.css
 js/main.js       Navigation, Theme, aktiver Menüpunkt
 js/projects.js   Projekte über die GitHub-API, mit Caching
@@ -35,4 +36,4 @@ npx serve
 - [x] Profilfoto, grünes Farbschema, Logo
 - [x] Sprachdiagramm mit D3.js (Daten aller Repos kombiniert, gecacht)
 - [x] Kontaktformular mit eigener Validierung und Versand über Formspree
-- [x] Datenschutzhinweis (Hosting, externe Dienste, localStorage, Kontaktformular)
+- [x] Datenschutzhinweis als eigene Seite (Hosting, externe Dienste, localStorage, Kontaktformular)

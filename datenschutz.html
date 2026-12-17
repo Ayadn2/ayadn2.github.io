@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Datenschutz – Nivethan Ayadurai</title>
+  <meta name="description" content="Datenschutzhinweis zur Portfolio-Seite von Nivethan Ayadurai: Hosting, externe Dienste, Speicherung im Browser und Kontaktformular.">
+  <link rel="canonical" href="https://ayadn2.github.io/datenschutz.html">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111413" media="(prefers-color-scheme: dark)">
+
+  <!-- Theme vor dem ersten Rendern setzen, damit die Seite nicht kurz "aufblitzt" -->
+  <script>
+    try {
+      const saved = localStorage.getItem('theme');
+      const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    } catch (e) { /* localStorage nicht verfügbar */ }
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Hauptnavigation">
+      <a class="nav__logo" href="index.html" aria-label="Nivethan Ayadurai – zur Startseite">
+        <span class="nav__logo-mark" aria-hidden="true">NA</span>
+        <span class="nav__logo-name">Nivethan</span>
+      </a>
+
+      <div class="nav__actions">
+        <a class="nav__link" href="index.html">← Zur Startseite</a>
+        <button class="theme-toggle" type="button" aria-label="Dunkles Theme aktivieren">
+          <span class="theme-toggle__icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="section container privacy" aria-labelledby="privacy-title">
+      <h1 class="section__title" id="privacy-title">Datenschutz</h1>
+      <div class="privacy__content">
+        <p>Diese Seite ist ein privates Portfolio. Verantwortlich ist Nivethan Ayadurai. Kontakt ist über das <a href="index.html#contact">Kontaktformular</a> oder <a href="https://www.linkedin.com/in/nivethan-ayadurai-0a1a74268/" target="_blank" rel="noopener">LinkedIn</a> möglich.</p>
+
+        <h2>Hosting</h2>
+        <p>Die Seite wird über GitHub Pages (GitHub Inc., USA) bereitgestellt. Beim Aufruf verarbeitet GitHub technische Daten wie die IP-Adresse, um die Seite auszuliefern.</p>
+
+        <h2>Projekte und Sprachdiagramm</h2>
+        <p>Die Projekte und das Sprachdiagramm werden direkt von deinem Browser über die öffentliche GitHub-API geladen. Die Bibliothek D3.js wird über das Netzwerk jsDelivr geladen. Dabei erhalten GitHub und jsDelivr deine IP-Adresse.</p>
+
+        <h2>Speicherung in deinem Browser</h2>
+        <p>Die Seite setzt keine Cookies und verwendet kein Tracking. Im lokalen Speicher deines Browsers (localStorage) werden nur die gewählte Farbdarstellung und für eine Stunde die geladenen GitHub-Daten gespeichert. Diese Daten verlassen deinen Browser nicht und lassen sich über die Browsereinstellungen löschen.</p>
+
+        <h2>Kontaktformular</h2>
+        <p>Name, E-Mail-Adresse, Anliegen und Nachricht werden über den Dienst Formspree (Formspree Inc., USA) an mich weitergeleitet. Ich verwende diese Angaben nur, um deine Anfrage zu beantworten, und lösche sie, wenn sie nicht mehr benötigt werden.</p>
+
+        <h2>Deine Rechte</h2>
+        <p>Du kannst jederzeit Auskunft über deine Daten verlangen sowie deren Berichtigung oder Löschung beantragen. Schreib mir dazu über das <a href="index.html#contact">Kontaktformular</a>.</p>
+
+        <p class="privacy__date">Stand: Dezember 2026</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; <span id="year"></span> Nivethan Ayadurai · <a href="index.html">Startseite</a></p>
+    </div>
+  </footer>
+</body>
+</html>
