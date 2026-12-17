@@ -826,6 +826,27 @@ ul {
   color: var(--color-error);
 }
 
+/* Datenschutz-Seite: einfache Kopfzeile ohne Menü */
+.nav__actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+/* Die Handy-Menü-Styles (Linie, Abstand) hier nicht anwenden */
+.nav__actions .nav__link {
+  border-bottom: none;
+  font-size: 1rem;
+}
+
+.nav__actions .theme-toggle {
+  margin-top: 0;
+}
+
+.privacy .section__title {
+  font-size: clamp(2rem, 6vw, 3rem);
+}
+
 /* Datenschutz */
 .contact-form__privacy {
   margin: 0;
@@ -838,7 +859,7 @@ ul {
   color: var(--color-muted);
 }
 
-.privacy__content h3 {
+.privacy__content h2 {
   margin: 1.75rem 0 0.4rem;
   font-size: 1.05rem;
   color: var(--color-text);
